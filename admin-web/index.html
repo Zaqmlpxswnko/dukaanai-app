@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DukaanAI Admin Console</title>
+  <meta name="description" content="Internal operations dashboard for DukaanAI administrators.">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="login-view" class="login-shell">
+    <main class="login-card">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">D</div>
+        <div>
+          <h1 class="login-title">DukaanAI Admin</h1>
+          <p class="muted">Authorized personnel only</p>
+        </div>
+      </div>
+      <form id="login-form" class="stack">
+        <label class="field">
+          <span>Admin Email</span>
+          <input id="login-email" type="email" required autocomplete="username" placeholder="admin@dukaanai.app">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••">
+        </label>
+        <p id="login-error" class="error-text" hidden></p>
+        <button id="login-submit" type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+    </main>
+  </div>
+
+  <div id="app-view" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="brand-row sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">D</div>
+        <div>
+          <div class="brand-name">DukaanAI</div>
+          <div class="muted small">Operations Console</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Admin sections">
+        <button id="nav-overview" class="nav-item active" data-tab="overview">Overview</button>
+        <button id="nav-users" class="nav-item" data-tab="users">Users &amp; Shops</button>
+        <button id="nav-plans" class="nav-item" data-tab="plans">Plans &amp; Pricing</button>
+        <button id="nav-flags" class="nav-item" data-tab="flags">Feature Flags</button>
+        <button id="nav-tickets" class="nav-item" data-tab="tickets">Support Tickets</button>
+        <button id="nav-logs" class="nav-item" data-tab="logs">Audit Logs</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="admin-identity" class="small muted"></div>
+        <div class="row-gap">
+          <button id="theme-toggle" class="btn btn-ghost small-btn" type="button">Dark Mode</button>
+          <button id="logout-btn" class="btn btn-ghost small-btn" type="button">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title" class="page-title">Overview</h1>
+          <p id="page-subtitle" class="muted small">Live operational metrics from PostgreSQL</p>
+        </div>
+        <button id="refresh-btn" class="btn btn-secondary" type="button">Refresh</button>
+      </header>
+
+      <div id="toast" class="toast" hidden></div>
+
+      <section id="tab-overview" class="tab-panel">
+        <div id="kpi-grid" class="kpi-grid"></div>
+        <div class="two-col">
+          <article class="panel">
+            <h2>Subscriptions by Plan</h2>
+            <div id="plan-chart" class="bar-list"></div>
+          </article>
+          <article class="panel">
+            <h2>AI Provider &amp; Spend Status</h2>
+            <div id="ai-status" class="stack-sm"></div>
+          </article>
+        </div>
+        <div class="two-col">
+          <article class="panel">
+            <h2>Abuse Signals (24h)</h2>
+            <div id="abuse-list" class="table-wrap"></div>
+          </article>
+          <article class="panel">
+            <h2>Recent AI Errors &amp; Blocks</h2>
+            <div id="error-list" class="table-wrap"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tab-users" class="tab-panel" hidden>
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Registered Users &amp; Businesses</h2>
+            <div class="row-gap">
+              <input id="user-search" type="search" class="inline-input" placeholder="Search email, name, or shop...">
+              <button id="user-search-btn" class="btn btn-secondary" type="button">Search</button>
+            </div>
+          </div>
+          <div id="users-table" class="table-wrap"></div>
+        </article>
+      </section>
+
+      <section id="tab-plans" class="tab-panel" hidden>
+        <article class="panel">
+          <h2>Configurable Subscription Plans</h2>
+          <p class="muted small">Price and limit changes apply immediately to API responses and backend entitlements.</p>
+          <div id="plans-grid" class="plans-grid"></div>
+        </article>
+      </section>
+
+      <section id="tab-flags" class="tab-panel" hidden>
+        <article class="panel">
+          <h2>Feature Flags &amp; Kill Switches</h2>
+          <div id="flags-list" class="stack"></div>
+        </article>
+      </section>
+
+      <section id="tab-tickets" class="tab-panel" hidden>
+        <article class="panel">
+          <h2>Support Tickets</h2>
+          <div id="tickets-table" class="table-wrap"></div>
+        </article>
+      </section>
+
+      <section id="tab-logs" class="tab-panel" hidden>
+        <article class="panel">
+          <h2>Audit Logs</h2>
+          <div id="logs-table" class="table-wrap"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

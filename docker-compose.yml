@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dukaanai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dukaanai}
+      POSTGRES_USER: ${POSTGRES_USER:-dukaanai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_dev_only}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dukaanai_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dukaanai} -d ${POSTGRES_DB:-dukaanai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dukaanai-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dukaanai}:${POSTGRES_PASSWORD:-change_me_local_dev_only}@postgres:5432/${POSTGRES_DB:-dukaanai}
+      HOST: 0.0.0.0
+      PORT: 4000
+      ADMIN_WEB_DIR: /app/admin-web
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - dukaanai_uploads:/app/uploads
+      - ./admin-web:/app/admin-web:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  dukaanai_pgdata:
+  dukaanai_uploads:

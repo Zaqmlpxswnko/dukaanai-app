@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">DukaanAI</string>
+    <string name="tagline">Run your business smarter. Create. Sell. Grow.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_catalogue">Catalogue</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_more">More</string>
+    <string name="sales_disclaimer">Recorded sales are based on entries made by you and are not independently verified.</string>
+</resources>

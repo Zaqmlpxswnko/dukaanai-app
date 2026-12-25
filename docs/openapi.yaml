@@ -1,0 +1,87 @@
+openapi: 3.1.0
+info:
+  title: DukaanAI API
+  version: 1.0.0
+  description: Business management, modular AI marketing, poster rendering, catalogue PDFs, Google Play Billing verification, and admin operations API.
+servers:
+  - url: http://localhost:4000
+    description: Local development
+paths:
+  /api/v1/health:
+    get:
+      summary: Health check
+      responses:
+        "200": { description: Healthy with live PostgreSQL connection }
+  /api/v1/auth/register:
+    post:
+      summary: Register a new user account
+      responses:
+        "201": { description: User created with access and rotating refresh tokens }
+  /api/v1/auth/login:
+    post:
+      summary: Sign in with email and password
+      responses:
+        "200": { description: Authenticated session tokens }
+  /api/v1/auth/refresh:
+    post:
+      summary: Rotate refresh token and issue new access token
+      responses:
+        "200": { description: New token pair }
+        "401": { description: Invalid, expired, or reused token }
+  /api/v1/business:
+    get:
+      summary: Get active business profile and live entitlement
+      responses: { "200": { description: Business and entitlement } }
+    post:
+      summary: Create initial business profile (with optional referral code)
+      responses: { "201": { description: Business created } }
+    patch:
+      summary: Update business profile
+      responses: { "200": { description: Business updated } }
+  /api/v1/uploads/image:
+    post:
+      summary: Upload image (magic-byte validated, EXIF-stripped to WebP)
+      responses: { "201": { description: Stored file URL } }
+  /api/v1/dashboard:
+    get:
+      summary: Main business dashboard summary and 14-day sales trend
+      responses: { "200": { description: Dashboard payload with disclaimer } }
+  /api/v1/analytics:
+    get:
+      summary: Plan-gated business analytics
+      parameters:
+        - name: days
+          in: query
+          schema: { type: integer, enum: [7, 30, 90] }
+      responses: { "200": { description: Analytics breakdown } }
+  /api/v1/customers:
+    get: { summary: List/search customers, responses: { "200": { description: Customers list } } }
+    post: { summary: Create customer, responses: { "201": { description: Customer created } } }
+  /api/v1/orders:
+    get: { summary: List/filter orders with summary, responses: { "200": { description: Orders list } } }
+    post: { summary: Create order (server-computed totals), responses: { "201": { description: Order created } } }
+  /api/v1/orders/export/csv:
+    get: { summary: Export formula-safe CSV orders report, responses: { "200": { description: CSV stream } } }
+  /api/v1/catalogues:
+    get: { summary: List catalogues, responses: { "200": { description: Catalogues } } }
+    post: { summary: Create catalogue (plan quota enforced), responses: { "201": { description: Catalogue created } } }
+  /api/v1/catalogues/{id}/export-pdf:
+    post: { summary: Generate downloadable multi-page PDF catalogue, responses: { "200": { description: PDF URL } } }
+  /api/v1/posters/templates:
+    get: { summary: List category and festival poster templates, responses: { "200": { description: Templates with lock flag } } }
+  /api/v1/posters/generate:
+    post: { summary: Render real PNG poster (EN/HI/UR), responses: { "201": { description: Poster created } } }
+  /api/v1/marketing/generate:
+    post: { summary: Generate marketing copy with honest fallback flag, responses: { "201": { description: Generated copy } } }
+  /api/v1/ai/voice-command:
+    post: { summary: Interpret voice transcript with mandatory confirmation flags, responses: { "200": { description: Parsed intent } } }
+  /api/v1/subscriptions/plans:
+    get: { summary: Public configurable plans (no hardcoded prices), responses: { "200": { description: Active plans } } }
+  /api/v1/subscriptions/verify-google-play:
+    post: { summary: Verify Google Play subscription purchase server-side, responses: { "200": { description: Entitlement updated } } }
+  /api/v1/privacy/export:
+    get: { summary: Export user and business data as JSON, responses: { "200": { description: JSON archive } } }
+  /api/v1/privacy/account:
+    delete: { summary: Permanently delete account and cascade data, responses: { "200": { description: Deleted } } }
+  /api/v1/admin/overview:
+    get: { summary: Admin operational KPIs (admin role required), responses: { "200": { description: Overview stats }, "403": { description: Forbidden } } }

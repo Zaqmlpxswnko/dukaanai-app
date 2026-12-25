@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">DukaanAI</string>
+    <string name="tagline">अपना व्यवसाय स्मार्ट तरीके से चलाएं। बनाएं। बेचें। बढ़ें।</string>
+    <string name="nav_home">होम</string>
+    <string name="nav_studio">स्टूडियो</string>
+    <string name="nav_catalogue">कैटलॉग</string>
+    <string name="nav_orders">ऑर्डर</string>
+    <string name="nav_more">अधिक</string>
+    <string name="sales_disclaimer">दर्ज बिक्री केवल आपके द्वारा डाली गई जानकारी पर आधारित है और स्वतंत्र रूप से सत्यापित नहीं है।</string>
+</resources>

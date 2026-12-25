@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">DukaanAI</string>
+    <string name="tagline">اپنا کاروبار ہوشیاری سے چلائیں۔ بنائیں۔ بیچیں۔ بڑھیں۔</string>
+    <string name="nav_home">ہوم</string>
+    <string name="nav_studio">اسٹوڈیو</string>
+    <string name="nav_catalogue">کیٹلاگ</string>
+    <string name="nav_orders">آرڈرز</string>
+    <string name="nav_more">مزید</string>
+    <string name="sales_disclaimer">درج شدہ سیلز صرف آپ کی داخل کردہ معلومات پر مبنی ہیں اور آزادانہ طور پر تصدیق شدہ نہیں ہیں۔</string>
+</resources>
