@@ -40,25 +40,7 @@ Files attached to the **DukaanAI** project resources (and staged for the `v1.1.0
 - **`play-store-assets/`** — `ic_launcher_512.png`, `feature_graphic_1024x500.png`, and ready-to-paste Play Store copy (`STORE_LISTING.md`).
 - **`docs/`** — Architecture, Setup, API Reference, Privacy Policy Draft, Data Safety Guide, Google Play Release Checklist, Deployment, Cost Estimation, and Security Review.
 
-## Build & Test
 
-### Android App (`android/`)
-```bash
-# Run JVM unit tests + build debug APK + unsigned Play Store AAB
-cd android
-gradle testDebugUnitTest assembleDebug bundleRelease --no-daemon
-
-# Sign the Play Store AAB privately on your machine (never commit the .jks file)
-./sign-release.sh app/build/outputs/bundle/release/app-release.aab
-```
-
-### Self-Hosted PostgreSQL Backend (`backend/`, optional)
-See [docs/SETUP.md](docs/SETUP.md) for full details.
-```bash
-docker compose up -d postgres
-cd backend && cp .env.example .env && npm install && npm run db:migrate && npm test
-npm run dev
-```
 
 ## Important Honest Notes (v1.1.0)
 - **Sales Accuracy Disclaimer:** Dashboard totals and order summaries reflect information entered by the user and are not independently verified accounting, GST, or tax records.
