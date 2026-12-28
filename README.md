@@ -3,6 +3,7 @@
 **"Run your business smarter. Create. Sell. Grow."**
 
 AI-assisted business management and marketing platform for Indian small businesses, kirana shops, clothing stores, bakeries, restaurants, electronics shops, beauty businesses, home sellers, and independent entrepreneurs — supporting **English**, **Hindi (हिन्दी)**, and **Urdu (اردو, RTL)**.
+<img width="1600" height="900" alt="01-hero-overview" src="https://github.com/user-attachments/assets/645da133-5f0c-4d1f-a84e-bd186f422772" /><img width="1600" height="900" alt="03-dashboard-and-crm" src="https://github.com/user-attachments/assets/bd6b80e1-8110-4cd3-9438-047275833af8" /><img width="1600" height="900" alt="05-dark-mode-and-rtl" src="https://github.com/user-attachments/assets/38c71e90-5a23-4c6e-85a8-7a1f64e646a4" />
 
 ## Live App & Privacy Policy
 
