@@ -958,14 +958,55 @@ app.get('/c/:slug', async (req, res) => {
 });
 
 app.get('/privacy', (_req, res) => {
-  res.type('text/html; charset=utf-8').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DukaanAI Privacy Policy</title></head>
-<body style="font-family:system-ui,sans-serif;background:#faf8f4;color:#171c19;max-width:780px;margin:0 auto;padding:28px 18px;">
-<h1 style="color:#0f6a51;">DukaanAI Privacy Policy</h1>
-<p>Effective Date: December 25, 2026</p>
-<p>DukaanAI stores only the business profile, products, posters, customers, enquiries, orders, and marketing copies you choose to create. Sales figures reflect user-entered data and are not independently verified.</p>
-<p>You can export all your records as JSON or permanently delete your data anytime from Settings &amp; Privacy inside the app.</p>
-<p><a href="/">Back to DukaanAI</a></p>
-</body></html>`);
+  res.type('text/html; charset=utf-8').send(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DukaanAI — Privacy Policy &amp; Data Deletion</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#faf8f4;color:#171c19;max-width:780px;margin:0 auto;padding:32px 18px 64px;line-height:1.6}
+    h1{color:#0f6a51;margin-bottom:4px}
+    h2{color:#0f6a51;font-size:1.15rem;margin-top:26px;margin-bottom:6px}
+    .meta{color:#5d6660;font-size:.92rem;margin-bottom:22px}
+    .card{background:#fff;border:1px solid #e2ddd2;border-radius:14px;padding:16px 18px;margin:18px 0}
+    a{color:#0f6a51;font-weight:600}
+  </style>
+</head>
+<body>
+  <h1>DukaanAI Privacy Policy</h1>
+  <p class="meta">Effective Date: December 28, 2026 &bull; App ID: com.dukaanai.app (v1.1.0)</p>
+
+  <p>DukaanAI helps small business owners create promotional posters, publish mobile product catalogues, and record customer orders. We collect only what is needed to run the app for your shop.</p>
+
+  <h2>1. Information We Collect</h2>
+  <ul>
+    <li><strong>Google Sign-In (Firebase Authentication):</strong> Your name, email address, and Google account identifier. DukaanAI never receives or stores your Google password.</li>
+    <li><strong>Business &amp; Store Records (Cloud Firestore):</strong> Shop profile, optional phone/WhatsApp number, products, prices, catalogues, poster metadata, customers, enquiries, orders, and marketing copies you choose to enter.</li>
+    <li><strong>Photos:</strong> Selected images via the Android Photo Picker are processed on your device to render posters; DukaanAI does not scan your full photo gallery.</li>
+    <li><strong>Voice Input:</strong> Microphone access (<code>RECORD_AUDIO</code>) is requested only when you tap the Voice Assistant button to transcribe your command using your device&rsquo;s speech service.</li>
+    <li><strong>Operational Counters:</strong> Non-advertising request timestamps, error codes, and usage counts used for quota enforcement, security, and reliability.</li>
+  </ul>
+
+  <h2>2. Permissions &amp; Data We Do Not Collect</h2>
+  <p>DukaanAI does <strong>not</strong> access contacts, SMS messages, call logs, or background GPS location, and we <strong>never sell</strong> personal or customer data to third parties or advertisers.</p>
+
+  <h2>3. Security &amp; Sales Accuracy Notice</h2>
+  <p>Traffic is encrypted in transit over HTTPS, and server-verified Firebase ID tokens isolate each business&rsquo;s records from other accounts (public catalogue links expose only published catalogue details and products). Sales dashboards and totals reflect information entered by the user and are not independently verified accounting, GST, or tax records.</p>
+
+  <h2>4. AI Generation Notice</h2>
+  <p>When an external AI provider is configured server-side, only the prompt needed to draft your marketing text is sent (API keys are never shipped in the app, and customer phone numbers/emails are excluded). Otherwise, DukaanAI uses clearly labeled template fallbacks.</p>
+
+  <div class="card" id="delete-account">
+    <h2 style="margin-top:0">5. Export &amp; Permanent Account Deletion</h2>
+    <p><strong>Export:</strong> Inside DukaanAI, open <em>More &rarr; Settings &amp; Privacy &rarr; Export My Data</em> to download a JSON copy of your business records.</p>
+    <p><strong>Delete in the app:</strong> Open <em>More &rarr; Settings &amp; Privacy &rarr; Delete Account Permanently</em> and confirm while signed in. Your shop profile, products, catalogues, posters, customers, enquiries, orders, and marketing copies are permanently removed from Cloud Firestore.</p>
+    <p style="margin-bottom:0"><strong>Can&rsquo;t access the app?</strong> Email your DukaanAI support/Grievance Officer contact listed on the Google Play Store page from your signed-in Google email with the subject <em>&ldquo;DukaanAI Account Deletion Request&rdquo;</em> for removal within 7 days of verification.</p>
+  </div>
+
+  <p><a href="/">&larr; Back to DukaanAI</a></p>
+</body>
+</html>`);
 });
 
 app.use(express.static(path.join(__dirname, 'public')));

@@ -15,6 +15,7 @@ npm-debug.log*
 # Android / Gradle
 android/local.properties
 android/.gradle/
+android/.kotlin/
 android/build/
 android/app/build/
 *.iml

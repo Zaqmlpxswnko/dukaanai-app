@@ -1,0 +1,34 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Scaled into the 66dp adaptive-icon safe zone centered at (54, 54) -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.68"
+        android:scaleY="0.68">
+        <!-- Storefront body -->
+        <path
+            android:fillColor="#FAF8F4"
+            android:pathData="M28,44h52v34a4,4 0 0 1 -4,4h-44a4,4 0 0 1 -4,-4z" />
+        <!-- Terracotta awning -->
+        <path
+            android:fillColor="#E08142"
+            android:pathData="M24,38l6,-12h48l6,12v4a8,8 0 0 1 -16,0 8,8 0 0 1 -14,0 8,8 0 0 1 -14,0 8,8 0 0 1 -16,0z" />
+        <!-- Awning cream highlight stripes -->
+        <path
+            android:fillColor="#FAF8F4"
+            android:fillAlpha="0.28"
+            android:pathData="M39,26h8l-2,12h-8zM61,26h8l2,12h-8z" />
+        <!-- Storefront doorway -->
+        <path
+            android:fillColor="#0F6A51"
+            android:pathData="M46,58h16v24h-16z" />
+        <!-- Small AI spark above right corner of awning -->
+        <path
+            android:fillColor="#F5B841"
+            android:pathData="M81,18l2,6 6,2 -6,2 -2,6 -2,-6 -6,-2 6,-2z" />
+    </group>
+</vector>
