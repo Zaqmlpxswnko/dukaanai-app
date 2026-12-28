@@ -16,11 +16,7 @@ Files attached to the **DukaanAI** project resources (and staged for the `v1.1.0
 
 | File | Purpose | Size |
 |---|---|---|
-| `dukaanai-v1.1.0-test.apk` | **Install on Android phone or BlueStacks** (R8-minified, APK v2 signed with the Firebase-registered debug key so Google Sign-In works immediately; **not** for Play Store upload) | 2.9 MB |
-| `dukaanai-v1.1.0-play-bundle-unsigned.aab` | **Google Play Store bundle** (unsigned — sign with your private upload keystore via `./android/sign-release.sh` before uploading) | 4.4 MB |
-| `dukaanai-play-icon-512x512.png` | Play Store hi-res icon (512×512 PNG, opaque) | 6.2 KB |
-| `dukaanai-feature-graphic-1024x500.png` | Play Store feature graphic (1024×500 PNG, opaque) | 72 KB |
-| `dukaanai-v1.1.0-play-source.zip` | Clean full source archive (`cloud-app/`, `android/`, `backend/`, `admin-web/`, `docs/`, `play-store-assets/`) | ~380 KB |
+| `dukaanai-v1.1.0-test.apk` | **Install on Android phone or BlueStacks** (R8-minified, APK v2 signed with the Firebase-registered debug key so Google Sign-In 
 
 ### How to Install the APK on BlueStacks or Android
 1. Download **`dukaanai-v1.1.0-test.apk`**.
