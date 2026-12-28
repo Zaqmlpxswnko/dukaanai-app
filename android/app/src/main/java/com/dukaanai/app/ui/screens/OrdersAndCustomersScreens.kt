@@ -63,10 +63,7 @@ private fun OrdersTab(container: AppContainer, initialStatusFilter: String?) {
         error = null
         scope.launch {
             runCatching { container.api.getOrders(status = statusFilter) }
-                .onSuccess {
-                    orders = it.orders
-                    summary = it.summary
-                }
+                .onSuccess { orders = it.orders; summary = it.summary }
                 .onFailure { error = NetworkClient.friendlyErrorMessage(it) }
             loading = false
         }
@@ -88,9 +85,7 @@ private fun OrdersTab(container: AppContainer, initialStatusFilter: String?) {
                     MetricCard("Pending Dues", Formatters.inrFromPaise(summary.pendingPaymentPaise), "${summary.pendingOrders} open", accentColor = MaterialTheme.colorScheme.secondary, modifier = Modifier.weight(1f))
                 }
             }
-            if (summary.disclaimer.isNotBlank()) {
-                item { DisclaimerBanner(summary.disclaimer) }
-            }
+            if (summary.disclaimer.isNotBlank()) item { DisclaimerBanner(summary.disclaimer) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(onClick = { showCreate = true }, modifier = Modifier.weight(1f)) {
@@ -115,20 +110,18 @@ private fun OrdersTab(container: AppContainer, initialStatusFilter: String?) {
             }
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(null to "All", "pending" to "Pending", "confirmed" to "Confirmed", "completed" to "Completed").forEach { (st, lbl) ->
+                    listOf(null to "All", "pending" to "Pending", "completed" to "Completed").forEach { (st, lbl) ->
                         FilterChip(selected = statusFilter == st, onClick = { statusFilter = st }, label = { Text(lbl) })
                     }
                 }
             }
-            if (orders.isEmpty()) {
-                item { SectionCard { Text("No orders found.", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
-            }
+            if (orders.isEmpty()) item { SectionCard { Text("No orders found.", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
             items(orders, key = { it.id }) { ord ->
                 SectionCard {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column {
                             Text(ord.customerName, style = MaterialTheme.typography.titleMedium)
-                            Text(ord.orderNumber, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${ord.orderNumber} • ${ord.itemName} ×${ord.quantity}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         StatusBadge(
                             ord.status.uppercase(),
@@ -139,26 +132,24 @@ private fun OrdersTab(container: AppContainer, initialStatusFilter: String?) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Total: ${Formatters.inrFromPaise(ord.totalPaise)}", style = MaterialTheme.typography.labelLarge)
                         Text(
-                            "Payment: ${ord.paymentStatus.uppercase()} (Paid ${Formatters.inrFromPaise(ord.paidPaise)})",
+                            "${ord.paymentStatus.uppercase()} (Paid ${Formatters.inrFromPaise(ord.paidPaise)})",
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (ord.paymentStatus == "paid") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (ord.status != "completed") {
+                        if (ord.paymentStatus != "paid" && ord.status != "cancelled") {
                             TextButton(onClick = {
                                 scope.launch {
-                                    runCatching { container.api.updateOrder(ord.id, mapOf("status" to "completed")) }.onSuccess { load() }
-                                }
-                            }) { Text("Mark Completed") }
-                        }
-                        if (ord.paymentStatus != "paid") {
-                            TextButton(onClick = {
-                                scope.launch {
-                                    runCatching { container.api.updateOrder(ord.id, mapOf("paymentStatus" to "paid")) }.onSuccess { load() }
+                                    runCatching { container.api.updateOrder(ord.id, mapOf("status" to "completed", "paymentStatus" to "paid")) }.onSuccess { load() }
                                 }
                             }) { Text("Mark Paid") }
                         }
+                        TextButton(onClick = {
+                            scope.launch {
+                                runCatching { container.api.deleteOrder(ord.id) }.onSuccess { load() }
+                            }
+                        }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
@@ -196,14 +187,14 @@ private fun OrdersTab(container: AppContainer, initialStatusFilter: String?) {
                             container.api.createOrder(
                                 mapOf(
                                     "customerName" to customerName.trim(),
-                                    "items" to listOf(mapOf("productName" to itemName.trim(), "quantity" to q, "unitPricePaise" to pricePaise)),
+                                    "itemName" to itemName.trim(),
+                                    "quantity" to q,
+                                    "unitPricePaise" to pricePaise,
                                     "paidPaise" to paidPaise,
                                 ),
                             )
-                        }.onSuccess {
-                            showCreate = false
-                            load()
-                        }.onFailure { Toast.makeText(context, NetworkClient.friendlyErrorMessage(it), Toast.LENGTH_SHORT).show() }
+                        }.onSuccess { showCreate = false; load() }
+                            .onFailure { Toast.makeText(context, NetworkClient.friendlyErrorMessage(it), Toast.LENGTH_SHORT).show() }
                     }
                 }) { Text(strings.save) }
             },
@@ -224,8 +215,7 @@ private fun CustomersTab(container: AppContainer) {
 
     fun load() {
         scope.launch {
-            runCatching { container.api.getCustomers(search.trim().ifBlank { null }) }
-                .onSuccess { customers = it.customers }
+            runCatching { container.api.getCustomers(search.trim().ifBlank { null }) }.onSuccess { customers = it.customers }
         }
     }
 
@@ -238,13 +228,7 @@ private fun CustomersTab(container: AppContainer) {
     ) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = search,
-                    onValueChange = { search = it; load() },
-                    label = { Text("Search customers") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
+                OutlinedTextField(search, { search = it; load() }, label = { Text("Search customers") }, singleLine = true, modifier = Modifier.weight(1f))
                 Button(onClick = { showAdd = true }) { Text("Add") }
             }
         }
@@ -253,22 +237,16 @@ private fun CustomersTab(container: AppContainer) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(c.name, style = MaterialTheme.typography.titleMedium)
-                        Text(c.phone ?: "No phone saved", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(c.phone.ifBlank { "No phone saved" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (c.notes.isNotBlank()) Text(c.notes, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text("${c.orderCount} orders", style = MaterialTheme.typography.labelMedium)
-                        Text(Formatters.inrFromPaise(c.totalSpentPaise), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                        if (c.pendingPaise > 0) {
-                            Text("Due ${Formatters.inrFromPaise(c.pendingPaise)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-                        }
+                    IconButton(onClick = { scope.launch { runCatching { container.api.deleteCustomer(c.id) }.onSuccess { load() } } }) {
+                        Icon(Icons.Outlined.DeleteOutline, contentDescription = "Remove customer")
                     }
                 }
             }
         }
-        if (customers.isEmpty()) {
-            item { SectionCard { Text("No customers added yet. Store only the minimum info you need.", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
-        }
+        if (customers.isEmpty()) item { SectionCard { Text("No customers added yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
     }
 
     if (showAdd) {
@@ -290,7 +268,7 @@ private fun CustomersTab(container: AppContainer) {
                     if (name.isBlank()) return@Button
                     scope.launch {
                         runCatching {
-                            container.api.createCustomer(mapOf("name" to name.trim(), "phone" to phone.trim().ifBlank { null }, "notes" to notes.trim()))
+                            container.api.createCustomer(mapOf("name" to name.trim(), "phone" to phone.trim(), "notes" to notes.trim()))
                         }.onSuccess { showAdd = false; load() }
                             .onFailure { Toast.makeText(context, NetworkClient.friendlyErrorMessage(it), Toast.LENGTH_SHORT).show() }
                     }
@@ -321,9 +299,7 @@ private fun EnquiriesTab(container: AppContainer) {
         contentPadding = PaddingValues(16.dp, 12.dp, 16.dp, 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            Button(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text("Record Customer Enquiry") }
-        }
+        item { Button(onClick = { showAdd = true }, modifier = Modifier.fillMaxWidth()) { Text("Record Customer Enquiry") } }
         items(enquiries, key = { it.id }) { e ->
             SectionCard {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -333,9 +309,7 @@ private fun EnquiriesTab(container: AppContainer) {
                 Text(e.message, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        if (enquiries.isEmpty()) {
-            item { SectionCard { Text("No enquiries logged yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
-        }
+        if (enquiries.isEmpty()) item { SectionCard { Text("No enquiries logged yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
     }
 
     if (showAdd) {

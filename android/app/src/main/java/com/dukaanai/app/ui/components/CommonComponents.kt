@@ -309,13 +309,6 @@ fun VoiceAssistantSheet(
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(result.spokenReply, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        if (result.isFallback && !result.fallbackReason.isNullOrBlank()) {
-                            Text(
-                                "Local parser used (${result.fallbackReason})",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
-                            )
-                        }
                         if (result.requiresConfirmation) {
                             Text(
                                 "Confirmation required before making any changes to your business records.",

@@ -1,25 +1,20 @@
 package com.dukaanai.app.ui.screens
 
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.dukaanai.app.core.AppContainer
 import com.dukaanai.app.core.i18n.LocalStrings
 import com.dukaanai.app.core.network.NetworkClient
@@ -27,12 +22,7 @@ import com.dukaanai.app.core.util.Formatters
 import com.dukaanai.app.data.model.CatalogueDto
 import com.dukaanai.app.data.model.ProductDto
 import com.dukaanai.app.ui.components.*
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
 
 @Composable
 fun CatalogueScreen(
@@ -50,7 +40,6 @@ fun CatalogueScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var showNewCatDialog by remember { mutableStateOf(false) }
     var showNewProdDialog by remember { mutableStateOf(false) }
-    var exportingPdf by remember { mutableStateOf(false) }
 
     fun loadCatalogues() {
         loading = true
@@ -87,7 +76,7 @@ fun CatalogueScreen(
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IconButton(onClick = { selectedCat = null; loadCatalogues() }) {
-                        Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(cat.title, style = MaterialTheme.typography.titleLarge)
@@ -106,38 +95,15 @@ fun CatalogueScreen(
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = { Formatters.shareText(context, "Browse ${cat.title}: ${cat.publicUrl}", preferWhatsApp = false) },
-                        modifier = Modifier.weight(1f),
-                    ) {
+                    OutlinedButton(onClick = { Formatters.shareText(context, "Browse ${cat.title}: ${cat.publicUrl}") }, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Share Link", maxLines = 1)
                     }
-                    Button(
-                        onClick = {
-                            exportingPdf = true
-                            scope.launch {
-                                runCatching { container.api.exportCataloguePdf(cat.id) }
-                                    .onSuccess { resp ->
-                                        Formatters.downloadAndShareFile(
-                                            context,
-                                            container.okHttpClient,
-                                            resp.pdfUrl,
-                                            "catalogue-${cat.slug}.pdf",
-                                            "application/pdf",
-                                        )
-                                    }
-                                    .onFailure { Toast.makeText(context, NetworkClient.friendlyErrorMessage(it), Toast.LENGTH_SHORT).show() }
-                                exportingPdf = false
-                            }
-                        },
-                        enabled = !exportingPdf,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Button(onClick = { Formatters.openUrl(context, cat.publicUrl) }, modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Outlined.OpenInBrowser, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(if (exportingPdf) "Building..." else "Export PDF", maxLines = 1)
+                        Text("Open Page", maxLines = 1)
                     }
                 }
             }
@@ -149,31 +115,14 @@ fun CatalogueScreen(
                 }
             }
             if (products.isEmpty()) {
-                item {
-                    SectionCard {
-                        Text("No products yet. Add your first product with name, price, and photo.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                item { SectionCard { Text("No products yet. Add your first product with name and accurate price.", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
             }
             items(products, key = { it.id }) { prod ->
                 SectionCard {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (prod.imageUrls.isNotEmpty()) {
-                            AsyncImage(
-                                model = prod.imageUrls.first(),
-                                contentDescription = prod.name,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(10.dp)),
-                            )
-                        } else {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(64.dp),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(prod.name.take(1).uppercase(), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                                }
+                        Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(56.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(prod.name.take(1).uppercase(), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                             }
                         }
                         Column(modifier = Modifier.weight(1f)) {
@@ -183,8 +132,7 @@ fun CatalogueScreen(
                         }
                         IconButton(onClick = {
                             scope.launch {
-                                runCatching { container.api.deleteProduct(prod.id) }
-                                    .onSuccess { loadDetail(cat) }
+                                runCatching { container.api.deleteProduct(prod.id) }.onSuccess { loadDetail(cat) }
                             }
                         }) {
                             Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete product")
@@ -213,18 +161,14 @@ fun CatalogueScreen(
                     }
                 }
                 if (catalogues.isEmpty()) {
-                    item {
-                        SectionCard {
-                            Text("Create a mobile-friendly catalogue with shareable link and PDF export.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
+                    item { SectionCard { Text("Create a mobile-friendly catalogue with a shareable public WhatsApp link.", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
                 }
                 items(catalogues, key = { it.id }) { cat ->
                     SectionCard(modifier = Modifier.clickable { loadDetail(cat) }) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(cat.title, style = MaterialTheme.typography.titleMedium)
-                                Text("${cat.productCount} products • ${cat.viewCount} views", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${cat.productCount} products", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             StatusBadge(
                                 if (cat.isPublished) "Published" else "Draft",
@@ -235,6 +179,11 @@ fun CatalogueScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = { Formatters.copyToClipboard(context, "Catalogue link", cat.publicUrl) }) { Text("Copy Link") }
                             TextButton(onClick = { Formatters.openUrl(context, cat.publicUrl) }) { Text("Preview") }
+                            TextButton(onClick = {
+                                scope.launch {
+                                    runCatching { container.api.deleteCatalogue(cat.id) }.onSuccess { loadCatalogues() }
+                                }
+                            }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
                         }
                     }
                 }
@@ -279,29 +228,6 @@ fun CatalogueScreen(
         var category by remember { mutableStateOf("General") }
         var unit by remember { mutableStateOf("piece") }
         var description by remember { mutableStateOf("") }
-        var imageUrls by remember { mutableStateOf<List<String>>(emptyList()) }
-        var uploading by remember { mutableStateOf(false) }
-
-        val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(4)) { uris ->
-            if (uris.isNotEmpty()) {
-                uploading = true
-                scope.launch {
-                    val uploaded = mutableListOf<String>()
-                    for (uri in uris) {
-                        runCatching {
-                            withContext(Dispatchers.IO) {
-                                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@withContext null
-                                val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
-                                val part = MultipartBody.Part.createFormData("file", "prod.jpg", bytes.toRequestBody(mime.toMediaType()))
-                                container.api.uploadImage(part).url
-                            }
-                        }.getOrNull()?.let { uploaded.add(it) }
-                    }
-                    imageUrls = uploaded
-                    uploading = false
-                }
-            }
-        }
 
         AlertDialog(
             onDismissRequest = { showNewProdDialog = false },
@@ -315,37 +241,30 @@ fun CatalogueScreen(
                     }
                     OutlinedTextField(category, { category = it }, label = { Text("Category") })
                     OutlinedTextField(description, { description = it }, label = { Text("Description") })
-                    OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                        Text(if (uploading) "Uploading..." else "Add Photos (${imageUrls.size})")
-                    }
                 }
             },
             confirmButton = {
-                Button(
-                    enabled = !uploading,
-                    onClick = {
-                        val paise = Formatters.rupeesToPaise(price) ?: return@Button
-                        if (name.isBlank()) return@Button
-                        scope.launch {
-                            runCatching {
-                                container.api.createProduct(
-                                    mapOf(
-                                        "catalogueId" to selectedCat!!.id,
-                                        "name" to name.trim(),
-                                        "category" to category.trim().ifBlank { "General" },
-                                        "pricePaise" to paise,
-                                        "unit" to unit.trim().ifBlank { "piece" },
-                                        "description" to description.trim(),
-                                        "imageUrls" to imageUrls,
-                                    ),
-                                )
-                            }.onSuccess {
-                                showNewProdDialog = false
-                                loadDetail(selectedCat!!)
-                            }.onFailure { Toast.makeText(context, NetworkClient.friendlyErrorMessage(it), Toast.LENGTH_SHORT).show() }
-                        }
-                    },
-                ) { Text(strings.save) }
+                Button(onClick = {
+                    val paise = Formatters.rupeesToPaise(price) ?: return@Button
+                    if (name.isBlank()) return@Button
+                    scope.launch {
+                        runCatching {
+                            container.api.createProduct(
+                                mapOf(
+                                    "catalogueId" to selectedCat!!.id,
+                                    "name" to name.trim(),
+                                    "category" to category.trim().ifBlank { "General" },
+                                    "pricePaise" to paise,
+                                    "unit" to unit.trim().ifBlank { "piece" },
+                                    "description" to description.trim(),
+                                ),
+                            )
+                        }.onSuccess {
+                            showNewProdDialog = false
+                            loadDetail(selectedCat!!)
+                        }.onFailure { Toast.makeText(context, NetworkClient.friendlyErrorMessage(it), Toast.LENGTH_SHORT).show() }
+                    }
+                }) { Text(strings.save) }
             },
             dismissButton = { TextButton(onClick = { showNewProdDialog = false }) { Text(strings.cancel) } },
         )

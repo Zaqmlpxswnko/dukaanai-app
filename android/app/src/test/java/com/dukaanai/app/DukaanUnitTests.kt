@@ -33,7 +33,7 @@ class DukaanUnitTests {
     }
 
     @Test
-    fun apiClient_parsesPlansFromDynamicBackendResponse() = runTest {
+    fun apiClient_parsesPlansFromLiveCloudRunFormat() = runTest {
         val server = MockWebServer()
         server.enqueue(
             MockResponse()
@@ -42,17 +42,14 @@ class DukaanUnitTests {
                     """
                     {
                       "billingMode": "google_play",
-                      "disclosure": "Review price in Google Play",
+                      "disclosure": "Managed via Google Play Console",
                       "plans": [
                         {
                           "code": "FREE",
-                          "display_name": "Free",
-                          "description": "Starter tools",
-                          "price_inr_paise": 0,
-                          "currency": "INR",
-                          "billing_period": "monthly",
-                          "limits_json": {"monthly_poster_limit": 10, "watermark_required": true},
-                          "highlights_json": ["10 posters / month"]
+                          "displayName": "Free",
+                          "description": "Start your shop",
+                          "priceLabel": "Free",
+                          "highlights": ["On-device PNG poster creator"]
                         }
                       ]
                     }
@@ -66,8 +63,7 @@ class DukaanUnitTests {
             assertEquals("google_play", resp.billingMode)
             assertEquals(1, resp.plans.size)
             assertEquals("FREE", resp.plans[0].code)
-            assertTrue(resp.plans[0].limits.watermarkRequired)
-            assertEquals(10, resp.plans[0].limits.monthlyPosterLimit)
+            assertEquals("Free", resp.plans[0].displayName)
         } finally {
             server.shutdown()
         }
@@ -78,15 +74,15 @@ class DukaanUnitTests {
         val server = MockWebServer()
         server.enqueue(
             MockResponse()
-                .setResponseCode(403)
-                .setBody("""{"error":{"code":"FORBIDDEN","message":"Premium template requires Starter plan."}}"""),
+                .setResponseCode(401)
+                .setBody("""{"error":{"code":"UNAUTHORIZED","message":"Please sign in with Google first."}}"""),
         )
         server.start()
         try {
             val api = NetworkClient.createApi(server.url("/").toString(), OkHttpClient())
             val err = runCatching { api.getDashboard() }.exceptionOrNull()
             assertNotNull(err)
-            assertEquals("Premium template requires Starter plan.", NetworkClient.friendlyErrorMessage(err!!))
+            assertEquals("Please sign in with Google first.", NetworkClient.friendlyErrorMessage(err!!))
         } finally {
             server.shutdown()
         }

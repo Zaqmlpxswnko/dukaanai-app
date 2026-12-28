@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "724246615111",
+    "project_id": "composite-scope-dg33w",
+    "storage_bucket": "composite-scope-dg33w.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:724246615111:android:0191f31c1ee01c439c8d62",
+        "android_client_info": {
+          "package_name": "com.dukaanai.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "724246615111-ukj17k4bld7vjnceimr5kn5ibsoqhlss.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.dukaanai.app",
+            "certificate_hash": "dd8c79954c3b9f94039e6c630779d04b4dfba259"
+          }
+        },
+        {
+          "client_id": "724246615111-ap7s33blsqvrbaqgb6u78gvhe1c1243d.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-GQcsZ0AvpgkyKXlQFWgL1SVA_Ia06qI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "724246615111-ap7s33blsqvrbaqgb6u78gvhe1c1243d.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "Business": {
+      "title": "Business",
+      "description": "Shop profile owned by a signed-in DukaanAI merchant.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9][a-z0-9-]{0,79}$" },
+        "category": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 500 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "whatsapp": { "type": "string", "maxLength": 24 },
+        "city": { "type": "string", "maxLength": 80 },
+        "brandColor": { "type": "string", "maxLength": 7, "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "defaultLanguage": { "type": "string", "maxLength": 4 },
+        "referralCode": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "name", "slug", "category", "defaultLanguage", "createdAt"]
+    },
+    "Catalogue": {
+      "title": "Catalogue",
+      "description": "Product catalogue created server-side with unique slug reservation.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "slug": { "type": "string", "maxLength": 80, "pattern": "^[a-z0-9][a-z0-9-]{0,79}$" },
+        "description": { "type": "string", "maxLength": 500 },
+        "language": { "type": "string", "maxLength": 4 },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "title", "slug", "language", "isPublished", "createdAt"]
+    },
+    "CatalogueSlug": {
+      "title": "CatalogueSlug",
+      "description": "Server-only unique reservation mapping a public slug to its owning catalogue.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "catalogueId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "catalogueId", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Product item inside a merchant catalogue.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "catalogueId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 60 },
+        "pricePaise": { "type": "integer" },
+        "unit": { "type": "string", "maxLength": 30 },
+        "isAvailable": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "catalogueId", "name", "category", "pricePaise", "unit", "isAvailable", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Minimal customer CRM record owned by a merchant.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "name", "createdAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer enquiry logged by a merchant.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "channel": { "type": "string", "maxLength": 24 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "maxLength": 24 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "contactName", "channel", "message", "status", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order recorded by a merchant.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "itemName": { "type": "string", "maxLength": 160 },
+        "quantity": { "type": "integer" },
+        "unitPricePaise": { "type": "integer" },
+        "totalPaise": { "type": "integer" },
+        "paidPaise": { "type": "integer" },
+        "status": { "type": "string", "maxLength": 24 },
+        "paymentStatus": { "type": "string", "maxLength": 24 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "orderNumber", "customerName", "itemName", "quantity", "unitPricePaise", "totalPaise", "paidPaise", "status", "paymentStatus", "createdAt"]
+    },
+    "PosterRecord": {
+      "title": "PosterRecord",
+      "description": "Saved promotional poster metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 80 },
+        "priceText": { "type": "string", "maxLength": 32 },
+        "offerText": { "type": "string", "maxLength": 40 },
+        "headline": { "type": "string", "maxLength": 80 },
+        "templateId": { "type": "string", "maxLength": 40 },
+        "language": { "type": "string", "maxLength": 4 },
+        "format": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "productName", "priceText", "templateId", "language", "format", "createdAt"]
+    },
+    "MarketingCopy": {
+      "title": "MarketingCopy",
+      "description": "Server-generated marketing copy entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 40 },
+        "language": { "type": "string", "maxLength": 4 },
+        "productName": { "type": "string", "maxLength": 120 },
+        "priceText": { "type": "string", "maxLength": 40 },
+        "offerText": { "type": "string", "maxLength": 80 },
+        "outputText": { "type": "string", "maxLength": 3000 },
+        "isFallback": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "type", "language", "outputText", "isFallback", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/businesses/{ownerId}": { "schema": "Business", "description": "Merchant business profile keyed by auth UID." },
+    "/catalogues/{catalogueId}": { "schema": "Catalogue", "description": "Merchant product catalogues (created/deleted via server transaction)." },
+    "/catalogueSlugs/{slug}": { "schema": "CatalogueSlug", "description": "Server-only slug reservation index preventing cross-tenant link hijacking." },
+    "/products/{productId}": { "schema": "Product", "description": "Merchant products verified against owned catalogueId." },
+    "/customers/{customerId}": { "schema": "Customer", "description": "Merchant customer records." },
+    "/enquiries/{enquiryId}": { "schema": "Enquiry", "description": "Merchant customer enquiries." },
+    "/orders/{orderId}": { "schema": "Order", "description": "Merchant recorded orders." },
+    "/posters/{posterId}": { "schema": "PosterRecord", "description": "Saved promotional poster configurations." },
+    "/marketingCopies/{copyId}": { "schema": "MarketingCopy", "description": "Server-generated marketing messages." }
+  }
+}

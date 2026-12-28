@@ -38,7 +38,6 @@ fun BusinessSetupScreen(
     var whatsapp by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var referralCode by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -52,7 +51,7 @@ fun BusinessSetupScreen(
     ) {
         Text("Set up your shop", style = MaterialTheme.typography.headlineLarge)
         Text(
-            "This appears on your promotional posters, public catalogues, and WhatsApp shares.",
+            "Shown on your promotional posters and shareable product catalogues.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -68,53 +67,20 @@ fun BusinessSetupScreen(
         Text("Business Category", style = MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             BusinessCategories.forEach { (code, label) ->
-                FilterChip(
-                    selected = category == code,
-                    onClick = { category = code },
-                    label = { Text(label) },
-                )
+                FilterChip(selected = category == code, onClick = { category = code }, label = { Text(label) })
             }
         }
 
         Text("Preferred Language", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LanguageRegistry.supported.forEach { lang ->
-                FilterChip(
-                    selected = selectedLanguage == lang.code,
-                    onClick = { onLanguageSelected(lang.code) },
-                    label = { Text(lang.nativeLabel) },
-                )
+                FilterChip(selected = selectedLanguage == lang.code, onClick = { onLanguageSelected(lang.code) }, label = { Text(lang.nativeLabel) })
             }
         }
 
-        OutlinedTextField(
-            value = whatsapp,
-            onValueChange = { whatsapp = it },
-            label = { Text("WhatsApp / Contact Number") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = city,
-            onValueChange = { city = it },
-            label = { Text("City") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = description,
-            onValueChange = { description = it },
-            label = { Text("Short Business Description") },
-            minLines = 2,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = referralCode,
-            onValueChange = { referralCode = it.uppercase() },
-            label = { Text("Referral Code (optional)") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        OutlinedTextField(whatsapp, { whatsapp = it }, label = { Text("WhatsApp / Contact Number") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(city, { city = it }, label = { Text("City") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(description, { description = it }, label = { Text("Short Business Description") }, minLines = 2, modifier = Modifier.fillMaxWidth())
 
         if (!error.isNullOrBlank()) {
             Text(error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
@@ -130,16 +96,15 @@ fun BusinessSetupScreen(
                 error = null
                 scope.launch {
                     runCatching {
-                        container.api.createBusiness(
+                        container.api.saveBusiness(
                             mapOf(
                                 "name" to name.trim(),
                                 "category" to category,
-                                "whatsapp" to whatsapp.trim().ifBlank { null },
-                                "phone" to whatsapp.trim().ifBlank { null },
-                                "city" to city.trim().ifBlank { null },
+                                "whatsapp" to whatsapp.trim(),
+                                "phone" to whatsapp.trim(),
+                                "city" to city.trim(),
                                 "description" to description.trim(),
                                 "defaultLanguage" to selectedLanguage,
-                                "referralCode" to referralCode.trim().ifBlank { null },
                             ),
                         )
                     }.onSuccess {

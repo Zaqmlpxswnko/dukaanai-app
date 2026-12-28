@@ -10,13 +10,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.dukaanai.app.core.i18n.LanguageRegistry
 import com.dukaanai.app.core.i18n.LocalStrings
@@ -45,12 +46,6 @@ class MainActivity : ComponentActivity() {
             var themeMode by remember { mutableStateOf(container.sessionStore.themeMode) }
             var stage by remember { mutableStateOf(RootStage.SPLASH) }
 
-            LaunchedEffect(Unit) {
-                container.sessionExpiredEvents.collect {
-                    stage = RootStage.AUTH
-                }
-            }
-
             val strings = remember(language) { StringProvider.forLanguage(language) }
             val layoutDir = remember(language) { LanguageRegistry.layoutDirection(language) }
 
@@ -65,7 +60,7 @@ class MainActivity : ComponentActivity() {
                                 onFinished = {
                                     stage = when {
                                         !container.sessionStore.onboardingCompleted -> RootStage.ONBOARDING
-                                        container.sessionStore.accessToken.isNullOrBlank() -> RootStage.AUTH
+                                        container.firebaseAuth.currentUser == null -> RootStage.AUTH
                                         !container.sessionStore.hasBusiness -> RootStage.BUSINESS_SETUP
                                         else -> RootStage.MAIN
                                     }
@@ -84,7 +79,6 @@ class MainActivity : ComponentActivity() {
                             )
                             RootStage.AUTH -> AuthScreen(
                                 container = container,
-                                selectedLanguage = language,
                                 onAuthenticated = { hasBiz ->
                                     stage = if (hasBiz) RootStage.MAIN else RootStage.BUSINESS_SETUP
                                 },
@@ -142,7 +136,6 @@ private fun MainAppShell(
     var ordersStatusFilter by remember { mutableStateOf<String?>(null) }
     var refreshKey by remember { mutableIntStateOf(0) }
 
-    // Voice Business Assistant modal state
     val voiceController = remember { VoiceAssistantController(context) }
     val voiceState by voiceController.state.collectAsState()
     var showVoiceSheet by remember { mutableStateOf(false) }
@@ -151,22 +144,16 @@ private fun MainAppShell(
     var voiceBusy by remember { mutableStateOf(false) }
     var voiceApiError by remember { mutableStateOf<String?>(null) }
 
-    DisposableEffect(Unit) {
-        onDispose { voiceController.release() }
-    }
+    DisposableEffect(Unit) { onDispose { voiceController.release() } }
 
     val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
-            voiceController.startListening(selectedLanguage) { finalText ->
-                voiceTranscript = finalText
-            }
+            voiceController.startListening(selectedLanguage) { finalText -> voiceTranscript = finalText }
         }
     }
 
     LaunchedEffect(voiceState.partialTranscript) {
-        if (voiceState.partialTranscript.isNotBlank()) {
-            voiceTranscript = voiceState.partialTranscript
-        }
+        if (voiceState.partialTranscript.isNotBlank()) voiceTranscript = voiceState.partialTranscript
     }
 
     fun navigateFromRoute(route: String) {
@@ -191,7 +178,7 @@ private fun MainAppShell(
                     title = { Text(if (subScreen == SubScreen.ANALYTICS) "Analytics" else "Plans & Billing") },
                     navigationIcon = {
                         IconButton(onClick = { subScreen = SubScreen.NONE }) {
-                            Icon(Icons.Outlined.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back")
                         }
                     },
                 )
@@ -200,11 +187,7 @@ private fun MainAppShell(
         floatingActionButton = {
             if (subScreen == SubScreen.NONE && (currentTab == MainTab.HOME || currentTab == MainTab.STUDIO)) {
                 FloatingActionButton(
-                    onClick = {
-                        voiceResult = null
-                        voiceApiError = null
-                        showVoiceSheet = true
-                    },
+                    onClick = { voiceResult = null; voiceApiError = null; showVoiceSheet = true },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
@@ -235,7 +218,7 @@ private fun MainAppShell(
                 NavigationBarItem(
                     selected = currentTab == MainTab.ORDERS,
                     onClick = { subScreen = SubScreen.NONE; ordersStatusFilter = null; currentTab = MainTab.ORDERS },
-                    icon = { Icon(Icons.Outlined.ReceiptLong, contentDescription = strings.navOrders) },
+                    icon = { Icon(Icons.AutoMirrored.Outlined.ReceiptLong, contentDescription = strings.navOrders) },
                     label = { Text(strings.navOrders, maxLines = 1) },
                 )
                 NavigationBarItem(
@@ -249,42 +232,17 @@ private fun MainAppShell(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when {
-                subScreen == SubScreen.ANALYTICS -> AnalyticsScreen(
-                    container = container,
-                    onUpgradeClick = { subScreen = SubScreen.SUBSCRIPTIONS },
-                )
+                subScreen == SubScreen.ANALYTICS -> AnalyticsScreen(container = container)
                 subScreen == SubScreen.SUBSCRIPTIONS -> SubscriptionScreen(container = container)
-                currentTab == MainTab.HOME -> DashboardScreen(
-                    container = container,
-                    refreshKey = refreshKey,
-                    onNavigate = ::navigateFromRoute,
-                )
-                currentTab == MainTab.STUDIO -> StudioScreen(
-                    container = container,
-                    initialTab = studioInitialTab,
-                    prefillProduct = studioPrefillProduct,
-                    selectedLanguage = selectedLanguage,
-                    onUpgradeClick = { currentTab = MainTab.MORE; subScreen = SubScreen.SUBSCRIPTIONS },
-                )
-                currentTab == MainTab.CATALOGUE -> CatalogueScreen(
-                    container = container,
-                    selectedLanguage = selectedLanguage,
-                )
-                currentTab == MainTab.ORDERS -> OrdersAndCrmScreen(
-                    container = container,
-                    initialTab = ordersInitialTab,
-                    initialStatusFilter = ordersStatusFilter,
-                )
+                currentTab == MainTab.HOME -> DashboardScreen(container = container, refreshKey = refreshKey, onNavigate = ::navigateFromRoute)
+                currentTab == MainTab.STUDIO -> StudioScreen(container = container, initialTab = studioInitialTab, prefillProduct = studioPrefillProduct, selectedLanguage = selectedLanguage)
+                currentTab == MainTab.CATALOGUE -> CatalogueScreen(container = container, selectedLanguage = selectedLanguage)
+                currentTab == MainTab.ORDERS -> OrdersAndCrmScreen(container = container, initialTab = ordersInitialTab, initialStatusFilter = ordersStatusFilter)
                 currentTab == MainTab.MORE -> SettingsAndPrivacyScreen(
                     container = container,
                     selectedLanguage = selectedLanguage,
                     themeMode = themeMode,
-                    onLanguageChanged = { newLang ->
-                        onLanguageChanged(newLang)
-                        scope.launch {
-                            runCatching { container.api.updatePreferences(mapOf("preferredLanguage" to newLang)) }
-                        }
-                    },
+                    onLanguageChanged = onLanguageChanged,
                     onThemeChanged = onThemeChanged,
                     onOpenSubscriptions = { subScreen = SubScreen.SUBSCRIPTIONS },
                     onOpenAnalytics = { subScreen = SubScreen.ANALYTICS },
@@ -301,16 +259,11 @@ private fun MainAppShell(
             result = voiceResult,
             busy = voiceBusy,
             error = voiceApiError ?: voiceState.error,
-            onDismiss = {
-                voiceController.stopListening()
-                showVoiceSheet = false
-            },
+            onDismiss = { voiceController.stopListening(); showVoiceSheet = false },
             onMicTap = {
                 val hasPerm = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
                 if (hasPerm) {
-                    voiceController.startListening(selectedLanguage) { finalText ->
-                        voiceTranscript = finalText
-                    }
+                    voiceController.startListening(selectedLanguage) { finalText -> voiceTranscript = finalText }
                 } else {
                     micPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
@@ -325,23 +278,15 @@ private fun MainAppShell(
                     }.onSuccess { resp ->
                         voiceResult = resp
                         voiceController.speak(resp.spokenReply, selectedLanguage)
-                    }.onFailure { err ->
-                        voiceApiError = NetworkClient.friendlyErrorMessage(err)
-                    }
+                    }.onFailure { err -> voiceApiError = NetworkClient.friendlyErrorMessage(err) }
                     voiceBusy = false
                 }
             },
             onConfirmAction = { resp ->
                 showVoiceSheet = false
                 when (resp.suggestedActionRoute) {
-                    "poster_generator" -> {
-                        studioPrefillProduct = resp.extracted.productName.orEmpty()
-                        navigateFromRoute("studio_poster")
-                    }
-                    "marketing_assistant" -> {
-                        studioPrefillProduct = resp.extracted.topic.orEmpty()
-                        navigateFromRoute("studio_marketing")
-                    }
+                    "poster_generator" -> { studioPrefillProduct = resp.extracted.productName.orEmpty(); navigateFromRoute("studio_poster") }
+                    "marketing_assistant" -> { studioPrefillProduct = resp.extracted.topic.orEmpty(); navigateFromRoute("studio_marketing") }
                     "catalogue_manager" -> navigateFromRoute("catalogue")
                     "orders_pending" -> navigateFromRoute("orders_pending")
                     else -> navigateFromRoute("dashboard")

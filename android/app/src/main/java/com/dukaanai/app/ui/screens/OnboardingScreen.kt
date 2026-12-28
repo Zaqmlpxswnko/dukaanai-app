@@ -7,9 +7,9 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,15 +36,15 @@ fun OnboardingScreen(
         OnboardSlide(
             Icons.Outlined.AutoAwesome,
             "Promotional Posters in Seconds",
-            "Create honest, crisp offers with your own product photos in English, Hindi, or Urdu.",
+            "Create honest, crisp PNG posters with your own product photos in English, Hindi, or Urdu.",
         ),
         OnboardSlide(
             Icons.Outlined.Inventory2,
             "Shareable Product Catalogues",
-            "Build mobile-friendly store links and export clean PDF catalogues for WhatsApp.",
+            "Build mobile-friendly store links to share directly with customers on WhatsApp.",
         ),
         OnboardSlide(
-            Icons.Outlined.ReceiptLong,
+            Icons.AutoMirrored.Outlined.ReceiptLong,
             "Simple Customers & Orders",
             "Track enquiries, orders, and pending dues without complex accounting software.",
         ),
@@ -61,17 +61,12 @@ fun OnboardingScreen(
             .systemBarsPadding(),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        // Language picker right from the first launch
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
             LanguageRegistry.supported.forEach { lang ->
-                FilterChip(
-                    selected = selectedLanguage == lang.code,
-                    onClick = { onLanguageSelected(lang.code) },
-                    label = { Text(lang.nativeLabel) },
-                )
+                FilterChip(selected = selectedLanguage == lang.code, onClick = { onLanguageSelected(lang.code) }, label = { Text(lang.nativeLabel) })
             }
         }
 
@@ -89,27 +84,13 @@ fun OnboardingScreen(
                     modifier = Modifier.size(96.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = slide.icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(44.dp),
-                        )
+                        Icon(slide.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(44.dp))
                     }
                 }
                 Spacer(Modifier.height(28.dp))
-                Text(
-                    text = slide.title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    textAlign = TextAlign.Center,
-                )
+                Text(slide.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(12.dp))
-                Text(
-                    text = slide.body,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+                Text(slide.body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
 
@@ -128,19 +109,10 @@ fun OnboardingScreen(
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (pagerState.currentPage < slides.lastIndex) {
-                    TextButton(onClick = onComplete, modifier = Modifier.weight(1f)) {
-                        Text("Skip")
-                    }
-                    Button(
-                        onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text("Next")
-                    }
+                    TextButton(onClick = onComplete, modifier = Modifier.weight(1f)) { Text("Skip") }
+                    Button(onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } }, modifier = Modifier.weight(1f)) { Text("Next") }
                 } else {
-                    Button(onClick = onComplete, modifier = Modifier.fillMaxWidth().height(50.dp)) {
-                        Text(strings.getStarted)
-                    }
+                    Button(onClick = onComplete, modifier = Modifier.fillMaxWidth().height(50.dp)) { Text(strings.getStarted) }
                 }
             }
         }

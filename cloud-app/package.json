@@ -1,0 +1,18 @@
+{
+  "name": "dukaanai-cloud",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DukaanAI — Live business management & AI marketing app",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

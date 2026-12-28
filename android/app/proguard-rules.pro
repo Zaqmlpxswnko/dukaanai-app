@@ -11,5 +11,7 @@
     @com.google.gson.annotations.SerializedName <fields>;
 }
 
-# Google Play Billing
+# Google Play Billing & Firebase Auth
 -keep class com.android.billingclient.** { *; }
+-keep class com.google.firebase.auth.** { *; }
+-keep class com.google.android.gms.auth.** { *; }

@@ -1,0 +1,256 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   /businesses/{ownerId}        -> ownerId, name, slug, category, description?, phone?, whatsapp?, city?, brandColor?, defaultLanguage, referralCode?, createdAt, updatedAt?
+//   /catalogues/{catalogueId}    -> ownerId, title, slug, description?, language, isPublished, createdAt
+//   /catalogueSlugs/{slug}       -> server-only unique reservation: ownerId, catalogueId, createdAt
+//   /products/{productId}        -> ownerId, catalogueId, name, description?, category, pricePaise, unit, isAvailable, createdAt
+//   /customers/{customerId}      -> ownerId, name, phone?, notes?, createdAt
+//   /enquiries/{enquiryId}       -> ownerId, contactName, channel, message, status, createdAt
+//   /orders/{orderId}            -> ownerId, orderNumber, customerName, itemName, quantity, unitPricePaise, totalPaise, paidPaise, status, paymentStatus, notes?, createdAt
+//   /posters/{posterId}          -> ownerId, productName, priceText, offerText?, headline?, templateId, language, format, createdAt
+//   /marketingCopies/{copyId}    -> server-only generated copy: ownerId, type, language, productName?, priceText?, offerText?, outputText, isFallback, createdAt
+//
+// Access Matrix:
+//   All collections deny unauthenticated access and default-deny unknown paths.
+//   businesses:      get/create/update/delete by owner (uid == ownerId); list denied; slug/ownerId/createdAt immutable.
+//   catalogues:      get/list/update by owner; create/delete SERVER-ONLY (Admin SDK reserves/releases /catalogueSlugs/{slug} atomically to prevent cross-tenant slug hijacking).
+//   catalogueSlugs:  all client access denied (Admin SDK only).
+//   products:        get/list/create/update/delete by owner; create requires ownsCatalogue(catalogueId); catalogueId/ownerId/createdAt immutable.
+//   customers:       get/list/create/update/delete by owner.
+//   enquiries:       get/list/create/update/delete by owner.
+//   orders:          get/list/create/update/delete by owner; paymentStatus coupled to paidPaise/totalPaise; monotonic paidPaise on update; immutable customerName/itemName/amounts/orderNumber.
+//   posters:         get/list/create/update/delete by owner; templateId enum-restricted.
+//   marketingCopies: get/list/delete by owner; create/update SERVER-ONLY (Admin SDK).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isLang(v) {
+      return v is string && (v == 'en' || v == 'hi' || v == 'ur');
+    }
+
+    function isBoundedStr(v, maxLen) {
+      return v is string && v.size() <= maxLen;
+    }
+
+    function isNonEmptyStr(v, maxLen) {
+      return v is string && v.size() >= 1 && v.size() <= maxLen;
+    }
+
+    function isOptionalStr(data, key, maxLen) {
+      return !(key in data) || isBoundedStr(data[key], maxLen);
+    }
+
+    function isValidIsoTimestamp(v) {
+      return v is string
+        && v.size() >= 20 && v.size() <= 40
+        && v.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}([.]\\d{1,6})?Z$');
+    }
+
+    function isValidSlug(v) {
+      return v is string && v.size() >= 1 && v.size() <= 80 && v.matches('^[a-z0-9][a-z0-9-]*$');
+    }
+
+    function isValidPhone(v) {
+      return v is string && v.size() <= 24 && v.matches('^[+0-9 ()-]*$');
+    }
+
+    function isValidHexColor(v) {
+      return v is string && v.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function ownsCatalogue(catalogueId) {
+      return exists(/databases/$(database)/documents/catalogues/$(catalogueId))
+        && get(/databases/$(database)/documents/catalogues/$(catalogueId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidBusiness(data) {
+      return hasRequiredFields(['ownerId', 'name', 'slug', 'category', 'defaultLanguage', 'createdAt'])
+        && hasOnlyAllowedFields(['ownerId', 'name', 'slug', 'category', 'description', 'phone', 'whatsapp', 'city', 'brandColor', 'defaultLanguage', 'referralCode', 'createdAt', 'updatedAt'])
+        && isNonEmptyStr(data.ownerId, 128)
+        && isNonEmptyStr(data.name, 120)
+        && isValidSlug(data.slug)
+        && data.category in ['kirana', 'clothing', 'electronics', 'bakery', 'restaurant', 'beauty', 'home_business', 'instagram_seller', 'independent', 'other']
+        && isOptionalStr(data, 'description', 500)
+        && (!('phone' in data) || isValidPhone(data.phone))
+        && (!('whatsapp' in data) || isValidPhone(data.whatsapp))
+        && isOptionalStr(data, 'city', 80)
+        && (!('brandColor' in data) || isValidHexColor(data.brandColor))
+        && isLang(data.defaultLanguage)
+        && isOptionalStr(data, 'referralCode', 20)
+        && isValidIsoTimestamp(data.createdAt)
+        && (!('updatedAt' in data) || isValidIsoTimestamp(data.updatedAt));
+    }
+
+    function isValidCatalogue(data) {
+      return hasRequiredFields(['ownerId', 'title', 'slug', 'language', 'isPublished', 'createdAt'])
+        && hasOnlyAllowedFields(['ownerId', 'title', 'slug', 'description', 'language', 'isPublished', 'createdAt'])
+        && isNonEmptyStr(data.ownerId, 128)
+        && isNonEmptyStr(data.title, 120)
+        && isValidSlug(data.slug)
+        && isOptionalStr(data, 'description', 500)
+        && isLang(data.language)
+        && data.isPublished is bool
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    function isValidProduct(data) {
+      return hasRequiredFields(['ownerId', 'catalogueId', 'name', 'category', 'pricePaise', 'unit', 'isAvailable', 'createdAt'])
+        && hasOnlyAllowedFields(['ownerId', 'catalogueId', 'name', 'description', 'category', 'pricePaise', 'unit', 'isAvailable', 'createdAt'])
+        && isNonEmptyStr(data.ownerId, 128)
+        && isNonEmptyStr(data.catalogueId, 128)
+        && isNonEmptyStr(data.name, 140)
+        && isOptionalStr(data, 'description', 600)
+        && isNonEmptyStr(data.category, 60)
+        && data.pricePaise is int && data.pricePaise >= 0 && data.pricePaise <= 100000000
+        && isNonEmptyStr(data.unit, 30)
+        && data.isAvailable is bool
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    function isValidCustomer(data) {
+      return hasRequiredFields(['ownerId', 'name', 'createdAt'])
+        && hasOnlyAllowedFields(['ownerId', 'name', 'phone', 'notes', 'createdAt'])
+        && isNonEmptyStr(data.ownerId, 128)
+        && isNonEmptyStr(data.name, 120)
+        && (!('phone' in data) || isValidPhone(data.phone))
+        && isOptionalStr(data, 'notes', 500)
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    function isValidEnquiry(data) {
+      return hasRequiredFields(['ownerId', 'contactName', 'channel', 'message', 'status', 'createdAt'])
+        && hasOnlyAllowedFields(['ownerId', 'contactName', 'channel', 'message', 'status', 'createdAt'])
+        && isNonEmptyStr(data.ownerId, 128)
+        && isNonEmptyStr(data.contactName, 120)
+        && data.channel in ['whatsapp', 'walk_in', 'instagram', 'phone', 'catalogue', 'other']
+        && isNonEmptyStr(data.message, 1000)
+        && data.status in ['open', 'followed_up', 'converted', 'closed']
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    function isValidPaymentCoupling(data) {
+      return (data.paymentStatus == 'paid' && data.paidPaise == data.totalPaise)
+        || (data.paymentStatus == 'partial' && data.paidPaise > 0 && data.paidPaise < data.totalPaise)
+        || (data.paymentStatus == 'pending' && data.paidPaise == 0 && data.totalPaise > 0);
+    }
+
+    function isValidOrder(data) {
+      return hasRequiredFields(['ownerId', 'orderNumber', 'customerName', 'itemName', 'quantity', 'unitPricePaise', 'totalPaise', 'paidPaise', 'status', 'paymentStatus', 'createdAt'])
+        && hasOnlyAllowedFields(['ownerId', 'orderNumber', 'customerName', 'itemName', 'quantity', 'unitPricePaise', 'totalPaise', 'paidPaise', 'status', 'paymentStatus', 'notes', 'createdAt'])
+        && isNonEmptyStr(data.ownerId, 128)
+        && isNonEmptyStr(data.orderNumber, 40)
+        && isNonEmptyStr(data.customerName, 120)
+        && isNonEmptyStr(data.itemName, 160)
+        && data.quantity is int && data.quantity >= 1 && data.quantity <= 10000
+        && data.unitPricePaise is int && data.unitPricePaise >= 0 && data.unitPricePaise <= 100000000
+        && data.totalPaise is int && data.totalPaise == data.quantity * data.unitPricePaise
+        && data.paidPaise is int && data.paidPaise >= 0 && data.paidPaise <= data.totalPaise
+        && data.status in ['pending', 'confirmed', 'packed', 'completed', 'cancelled']
+        && data.paymentStatus in ['pending', 'partial', 'paid']
+        && isValidPaymentCoupling(data)
+        && isOptionalStr(data, 'notes', 500)
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    function isValidPoster(data) {
+      return hasRequiredFields(['ownerId', 'productName', 'priceText', 'templateId', 'language', 'format', 'createdAt'])
+        && hasOnlyAllowedFields(['ownerId', 'productName', 'priceText', 'offerText', 'headline', 'templateId', 'language', 'format', 'createdAt'])
+        && isNonEmptyStr(data.ownerId, 128)
+        && isNonEmptyStr(data.productName, 80)
+        && isNonEmptyStr(data.priceText, 32)
+        && isOptionalStr(data, 'offerText', 40)
+        && isOptionalStr(data, 'headline', 80)
+        && data.templateId in ['kirana_fresh', 'fest_diwali', 'fest_eid', 'clothing_atelier', 'bakery_warm', 'electronics_pro', 'beauty_glow']
+        && isLang(data.language)
+        && data.format in ['square', 'story', 'landscape']
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    match /businesses/{ownerId} {
+      allow get, delete: if isOwner(ownerId);
+      allow list: if false;
+      allow create: if isOwner(ownerId) && request.resource.data.ownerId == ownerId && isValidBusiness(request.resource.data);
+      allow update: if isOwner(ownerId) && resource.data.ownerId == ownerId && areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'slug']) && isValidBusiness(request.resource.data);
+    }
+
+    match /catalogueSlugs/{slug} {
+      allow read, write: if false;
+    }
+
+    match /catalogues/{catalogueId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create, delete: if false;
+      allow update: if isAuthenticated() && resource.data.ownerId == request.auth.uid && areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'slug']) && isValidCatalogue(request.resource.data);
+    }
+
+    match /products/{productId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid && isValidProduct(request.resource.data) && ownsCatalogue(request.resource.data.catalogueId);
+      allow update: if isAuthenticated() && resource.data.ownerId == request.auth.uid && areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'catalogueId']) && isValidProduct(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /customers/{customerId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid && isValidCustomer(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.ownerId == request.auth.uid && areImmutableFieldsUnchanged(['ownerId', 'createdAt']) && isValidCustomer(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /enquiries/{enquiryId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid && isValidEnquiry(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.ownerId == request.auth.uid && areImmutableFieldsUnchanged(['ownerId', 'createdAt']) && isValidEnquiry(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /orders/{orderId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid && isValidOrder(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'orderNumber', 'customerName', 'itemName', 'quantity', 'unitPricePaise', 'totalPaise'])
+        && request.resource.data.paidPaise >= resource.data.paidPaise
+        && resource.data.status != 'cancelled'
+        && isValidOrder(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /posters/{posterId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid && isValidPoster(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.ownerId == request.auth.uid && areImmutableFieldsUnchanged(['ownerId', 'createdAt']) && isValidPoster(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /marketingCopies/{copyId} {
+      allow get, list, delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create, update: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

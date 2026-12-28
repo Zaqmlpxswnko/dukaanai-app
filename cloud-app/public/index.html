@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DukaanAI — Run your business smarter. Create. Sell. Grow.</title>
+  <meta name="description" content="AI poster studio, shareable product catalogues, marketing assistant, and simple CRM/orders for Indian small businesses in English, Hindi, and Urdu.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-mark" aria-hidden="true">D</div>
+        <div>
+          <div class="brand-title">DukaanAI</div>
+          <div id="i18n-tagline" class="brand-sub">Create. Sell. Grow.</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button id="nav-dashboard" class="nav-btn active" data-view="dashboard">Home</button>
+        <button id="nav-posters" class="nav-btn" data-view="posters">Poster Studio</button>
+        <button id="nav-marketing" class="nav-btn" data-view="marketing">Marketing Copy</button>
+        <button id="nav-catalogue" class="nav-btn" data-view="catalogue">Catalogues</button>
+        <button id="nav-orders" class="nav-btn" data-view="orders">Orders &amp; CRM</button>
+        <button id="nav-settings" class="nav-btn" data-view="settings">Settings &amp; Privacy</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="auth-slot" class="auth-slot">
+          <button id="google-signin-btn" class="btn btn-primary full" type="button">Sign in with Google</button>
+        </div>
+        <div class="lang-row" aria-label="Language">
+          <button class="chip-mini active" data-lang="en" type="button">EN</button>
+          <button class="chip-mini" data-lang="hi" type="button">हिन्दी</button>
+          <button class="chip-mini" data-lang="ur" type="button">اردو</button>
+        </div>
+        <div class="row-between">
+          <button id="theme-btn" class="btn btn-ghost small-btn" type="button">Dark</button>
+          <button id="voice-open-btn" class="btn btn-secondary small-btn" type="button">Voice</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="alert-banner" class="alert-banner" role="alert" hidden></div>
+      <div id="toast" class="toast" hidden></div>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view">
+        <header class="view-head">
+          <div>
+            <h1 id="dash-shop-title">Your Shop Dashboard</h1>
+            <p class="muted">Run your business smarter. Create. Sell. Grow.</p>
+          </div>
+          <button class="btn btn-secondary" data-jump="posters" type="button">Create Poster</button>
+        </header>
+
+        <div class="disclaimer">
+          Recorded sales and order summaries reflect entries made by you and are not independently verified.
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi"><div class="kpi-label">Recorded Sales</div><div id="kpi-sales" class="kpi-val">₹0</div><div id="kpi-orders-sub" class="kpi-sub">0 orders</div></article>
+          <article class="kpi"><div class="kpi-label">Pending Dues</div><div id="kpi-dues" class="kpi-val accent">₹0</div><div id="kpi-pending-sub" class="kpi-sub">0 open orders</div></article>
+          <article class="kpi"><div class="kpi-label">Customers</div><div id="kpi-customers" class="kpi-val">0</div><div class="kpi-sub">Saved contacts</div></article>
+          <article class="kpi"><div class="kpi-label">Products</div><div id="kpi-products" class="kpi-val">0</div><div class="kpi-sub">In catalogues</div></article>
+        </div>
+
+        <div class="two-col">
+          <article class="card">
+            <h2>Recorded Sales Trend (14 Days)</h2>
+            <canvas id="sales-chart" width="600" height="200" class="chart-canvas"></canvas>
+          </article>
+          <article class="card">
+            <h2>Quick Actions</h2>
+            <div class="quick-grid">
+              <button class="quick-tile" data-jump="posters" type="button"><strong>Promotional Poster</strong><span>Upload photo &amp; download PNG</span></button>
+              <button class="quick-tile" data-jump="marketing" type="button"><strong>Marketing Message</strong><span>WhatsApp, Instagram &amp; festivals</span></button>
+              <button class="quick-tile" data-jump="catalogue" type="button"><strong>Product Catalogue</strong><span>Share link &amp; printable PDF</span></button>
+              <button class="quick-tile" data-jump="orders" type="button"><strong>Record Order</strong><span>Track dues &amp; export CSV</span></button>
+            </div>
+          </article>
+        </div>
+
+        <article class="card">
+          <h2>Recent Orders</h2>
+          <div id="dash-recent-orders" class="muted">Sign in with Google when you save your first order, product, or poster.</div>
+        </article>
+      </section>
+
+      <!-- POSTER STUDIO -->
+      <section id="view-posters" class="view" hidden>
+        <header class="view-head">
+          <div>
+            <h1>Promotional Poster Studio</h1>
+            <p class="muted">Create crisp PNG posters in English, Hindi, or Urdu using your exact price and photo.</p>
+          </div>
+        </header>
+        <div class="two-col poster-grid">
+          <form id="poster-form" class="card stack">
+            <label class="field"><span>Product Name *</span><input id="p-name" required placeholder="e.g. Basmati Rice 5kg"></label>
+            <div class="row-2">
+              <label class="field"><span>Exact Price *</span><input id="p-price" required placeholder="₹540"></label>
+              <label class="field"><span>Offer (optional)</span><input id="p-offer" placeholder="Festival Offer"></label>
+            </div>
+            <label class="field"><span>Headline (optional)</span><input id="p-headline" placeholder="Fresh Harvest Basmati"></label>
+            <label class="field"><span>Subheadline (optional)</span><input id="p-sub" placeholder="Available now at our store"></label>
+            <div class="row-2">
+              <label class="field"><span>Template</span>
+                <select id="p-template">
+                  <option value="kirana_fresh">Fresh Daily Mart (Light)</option>
+                  <option value="fest_diwali">Diwali Festive Lights (Dark)</option>
+                  <option value="fest_eid">Eid Mubarak Classic (Dark)</option>
+                  <option value="clothing_atelier">Modern Boutique (Warm)</option>
+                  <option value="bakery_warm">Warm Oven Special (Bakery)</option>
+                  <option value="electronics_pro">Tech Showcase (Dark)</option>
+                  <option value="beauty_glow">Radiant Studio (Rose)</option>
+                </select>
+              </label>
+              <label class="field"><span>Format</span>
+                <select id="p-format">
+                  <option value="square">1:1 Square Post</option>
+                  <option value="story">9:16 WhatsApp Story</option>
+                  <option value="landscape">Banner (Landscape)</option>
+                </select>
+              </label>
+            </div>
+            <label class="field"><span>Product Photo (optional)</span><input id="p-photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <div class="row-gap">
+              <button type="submit" class="btn btn-primary">Render &amp; Save Poster</button>
+              <button id="p-download" type="button" class="btn btn-secondary">Download PNG</button>
+            </div>
+          </form>
+
+          <article class="card poster-preview-card">
+            <h2>Live Poster Preview</h2>
+            <canvas id="poster-canvas" width="1080" height="1080" class="poster-canvas"></canvas>
+            <div id="posters-saved" class="muted small"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- MARKETING ASSISTANT -->
+      <section id="view-marketing" class="view" hidden>
+        <header class="view-head">
+          <div>
+            <h1>Marketing Assistant</h1>
+            <p class="muted">Generate honest, ready-to-share copy using only the details you enter.</p>
+          </div>
+        </header>
+        <div class="two-col">
+          <form id="mkt-form" class="card stack">
+            <label class="field"><span>Content Type</span>
+              <select id="m-type">
+                <option value="whatsapp">WhatsApp Promotional Message</option>
+                <option value="instagram">Instagram Caption</option>
+                <option value="product_description">Product Description</option>
+                <option value="festival_ad">Festival Advertisement</option>
+                <option value="business_description">Business Description</option>
+                <option value="campaign_ideas">Promotional Campaign Ideas</option>
+              </select>
+            </label>
+            <label class="field"><span>Product / Focus Item</span><input id="m-product" placeholder="e.g. Cotton Kurta Collection"></label>
+            <div class="row-2">
+              <label class="field"><span>Exact Price</span><input id="m-price" placeholder="₹899"></label>
+              <label class="field"><span>Offer (if any)</span><input id="m-offer" placeholder="Leave blank if none"></label>
+            </div>
+            <label class="field"><span>Festival Name (optional)</span><input id="m-festival" placeholder="e.g. Diwali, Eid, Holi"></label>
+            <label class="field"><span>Extra Details</span><textarea id="m-details" rows="2" placeholder="Sizes, delivery timings, store note"></textarea></label>
+            <button type="submit" class="btn btn-primary">Generate Copy</button>
+          </form>
+          <article class="card stack">
+            <h2>Output</h2>
+            <div id="m-meta" class="muted small">Generated messages appear here with one-tap copy &amp; WhatsApp share.</div>
+            <textarea id="m-output" rows="8" readonly placeholder="Your copy will appear here..."></textarea>
+            <div class="row-gap">
+              <button id="m-copy" class="btn btn-secondary" type="button">Copy</button>
+              <button id="m-whatsapp" class="btn btn-primary" type="button">Share on WhatsApp</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- CATALOGUES -->
+      <section id="view-catalogue" class="view" hidden>
+        <header class="view-head">
+          <div>
+            <h1>Product Catalogues</h1>
+            <p class="muted">Create shareable mobile-friendly links and printable PDF catalogues.</p>
+          </div>
+          <button id="cat-print-btn" class="btn btn-secondary" type="button">Print / Save PDF</button>
+        </header>
+        <div class="two-col">
+          <form id="cat-form" class="card stack">
+            <h2>Create Catalogue</h2>
+            <label class="field"><span>Title *</span><input id="c-title" required placeholder="e.g. Daily Essentials"></label>
+            <label class="field"><span>Description</span><input id="c-desc" placeholder="Fresh items available in store"></label>
+            <label class="checkbox-row"><input id="c-pub" type="checkbox" checked> <span>Publish shareable public link</span></label>
+            <button type="submit" class="btn btn-primary">Create Catalogue</button>
+          </form>
+          <form id="prod-form" class="card stack">
+            <h2>Add Product</h2>
+            <label class="field"><span>Catalogue *</span><select id="pr-cat" required></select></label>
+            <label class="field"><span>Product Name *</span><input id="pr-name" required placeholder="e.g. Mustard Oil 1L"></label>
+            <div class="row-2">
+              <label class="field"><span>Price (INR ₹) *</span><input id="pr-price" type="number" step="0.01" min="0" required placeholder="210"></label>
+              <label class="field"><span>Unit</span><input id="pr-unit" value="piece"></label>
+            </div>
+            <label class="field"><span>Category</span><input id="pr-category" value="General"></label>
+            <label class="field"><span>Description</span><input id="pr-desc" placeholder="Short factual note"></label>
+            <button type="submit" class="btn btn-primary">Add Product</button>
+          </form>
+        </div>
+        <div id="catalogues-list" class="stack"></div>
+      </section>
+
+      <!-- ORDERS & CRM -->
+      <section id="view-orders" class="view" hidden>
+        <header class="view-head">
+          <div>
+            <h1>Customers, Enquiries &amp; Orders</h1>
+            <p class="muted">Track orders and pending dues without collecting unnecessary personal data.</p>
+          </div>
+          <button id="export-csv-btn" class="btn btn-secondary" type="button">Export Orders CSV</button>
+        </header>
+        <div class="two-col">
+          <form id="order-form" class="card stack">
+            <h2>Record Order</h2>
+            <label class="field"><span>Customer Name *</span><input id="o-cust" required placeholder="e.g. Meera Patel"></label>
+            <label class="field"><span>Item Name *</span><input id="o-item" required placeholder="e.g. Basmati Rice 5kg"></label>
+            <div class="row-2">
+              <label class="field"><span>Qty *</span><input id="o-qty" type="number" min="1" value="1" required></label>
+              <label class="field"><span>Unit Price (₹) *</span><input id="o-price" type="number" min="0" step="0.01" required placeholder="540"></label>
+            </div>
+            <label class="field"><span>Paid Amount (₹)</span><input id="o-paid" type="number" min="0" step="0.01" value="0"></label>
+            <button type="submit" class="btn btn-primary">Save Order</button>
+          </form>
+
+          <form id="cust-form" class="card stack">
+            <h2>Add Customer / Enquiry</h2>
+            <label class="field"><span>Name *</span><input id="cu-name" required placeholder="Customer name"></label>
+            <label class="field"><span>Phone / WhatsApp (optional)</span><input id="cu-phone" placeholder="+91..."></label>
+            <label class="field"><span>Note / Enquiry</span><input id="cu-notes" placeholder="e.g. Asked about evening delivery"></label>
+            <button type="submit" class="btn btn-primary">Save Customer</button>
+          </form>
+        </div>
+
+        <article class="card">
+          <h2>Orders</h2>
+          <div id="orders-table" class="table-wrap muted">No orders recorded yet.</div>
+        </article>
+        <article class="card">
+          <h2>Customers</h2>
+          <div id="customers-list" class="table-wrap muted">No customers saved yet.</div>
+        </article>
+      </section>
+
+      <!-- SETTINGS & PRIVACY -->
+      <section id="view-settings" class="view" hidden>
+        <header class="view-head">
+          <div>
+            <h1>Business Profile &amp; Privacy</h1>
+            <p class="muted">Configure shop details displayed on posters and public catalogues, and manage your data.</p>
+          </div>
+        </header>
+        <div class="two-col">
+          <form id="biz-form" class="card stack">
+            <h2>Shop Profile</h2>
+            <label class="field"><span>Business Name *</span><input id="b-name" required placeholder="e.g. Sharma General Store"></label>
+            <div class="row-2">
+              <label class="field"><span>Category</span>
+                <select id="b-cat">
+                  <option value="kirana">Kirana</option>
+                  <option value="clothing">Clothing</option>
+                  <option value="electronics">Electronics</option>
+                  <option value="bakery">Bakery</option>
+                  <option value="restaurant">Restaurant</option>
+                  <option value="beauty">Beauty</option>
+                  <option value="home_business">Home Business</option>
+                  <option value="instagram_seller">Instagram Seller</option>
+                  <option value="independent">Independent</option>
+                </select>
+              </label>
+              <label class="field"><span>Brand Color</span><input id="b-color" type="color" value="#0F6A51"></label>
+            </div>
+            <div class="row-2">
+              <label class="field"><span>WhatsApp / Phone</span><input id="b-phone" placeholder="919800000000"></label>
+              <label class="field"><span>City</span><input id="b-city" placeholder="Jaipur"></label>
+            </div>
+            <label class="field"><span>Description</span><textarea id="b-desc" rows="2"></textarea></label>
+            <button type="submit" class="btn btn-primary">Save Business Profile</button>
+          </form>
+
+          <article class="card stack">
+            <h2>Privacy &amp; Data Controls</h2>
+            <p class="muted small">You own every business record you create. Export your data or delete your records anytime.</p>
+            <a href="/privacy" target="_blank" class="btn btn-secondary">Open Privacy Policy</a>
+            <button id="export-json-btn" class="btn btn-secondary" type="button">Export My Data (JSON)</button>
+            <button id="delete-data-btn" class="btn btn-danger" type="button">Delete All My Data</button>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- VOICE ASSISTANT MODAL -->
+  <div id="voice-modal" class="modal-backdrop" hidden>
+    <div class="modal-card stack">
+      <div class="row-between">
+        <h2>Voice Business Assistant</h2>
+        <button id="voice-close-btn" class="btn btn-ghost small-btn" type="button">Close</button>
+      </div>
+      <p class="muted small">Say or type: "Create a poster for my new shoes", "Write a promo message", or "Show my pending orders".</p>
+      <div class="row-gap">
+        <button id="voice-mic-btn" class="btn btn-primary" type="button">Start Speaking</button>
+        <input id="voice-input" class="flex-1" placeholder="Or type command here...">
+        <button id="voice-run-btn" class="btn btn-secondary" type="button">Run</button>
+      </div>
+      <div id="voice-result" class="disclaimer" hidden></div>
+      <div id="voice-confirm-row" class="row-gap" hidden>
+        <button id="voice-confirm-btn" class="btn btn-primary" type="button">Confirm &amp; Open</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
